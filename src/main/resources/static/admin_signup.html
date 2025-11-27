@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Signup</title>
+  <style>
+    body { background:#e3fdfd; display:flex; justify-content:center; align-items:center; height:100vh; font-family:Arial; }
+    .box { background:white; padding:30px; width:350px; border-radius:10px; box-shadow:0 0 10px #aaa; }
+    input, button { width:100%; padding:10px; margin-top:10px; border-radius:5px; border:1px solid #ccc; }
+    button { background:#007b5e; color:white; border:none; cursor:pointer; }
+    button:hover { background:#005f46; }
+    .msg { text-align:center; margin-top:10px; font-weight:bold; }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h2>Admin Signup</h2>
+
+  <input id="name" placeholder="Name">
+  <input id="phoneNumber" placeholder="Phone Number">
+  <input id="email" placeholder="Email">
+  <input id="password" placeholder="Password" type="password">
+
+  <button onclick="signup()">Sign Up</button>
+
+  <div class="msg" id="msg"></div>
+
+  <p style="margin-top:10px; text-align:center;">
+    Already have account? <a href="admin_login.html">Login</a>
+  </p>
+</div>
+
+<script>
+  async function signup() {
+      const name = document.getElementById("name").value.trim();
+      const phoneNumber = document.getElementById("phoneNumber").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const msg = document.getElementById("msg");
+
+      // Basic validation
+      if (!name || !phoneNumber || !email || !password) {
+          msg.style.color = "red";
+          msg.textContent = "All fields are required!";
+          return;
+      }
+
+      try {
+          const formData = new URLSearchParams({ name, phoneNumber, email, password });
+          const res = await fetch("http://localhost:8080/api/admin/signup", {
+              method: "POST",
+              headers: { "Content-Type": "application/x-www-form-urlencoded" },
+              body: formData
+          });
+
+          const data = await res.json();
+
+          msg.style.color = data.success ? "green" : "red";
+          msg.textContent = data.message;
+
+          if (data.success) {
+              setTimeout(() => window.location.href = "admin_login.html", 1500);
+          }
+
+      } catch (err) {
+          msg.style.color = "red";
+          msg.textContent = "Server error. Try again later.";
+      }
+  }
+</script>
+
+</body>
+</html>

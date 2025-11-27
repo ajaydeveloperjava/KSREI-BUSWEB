@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KSR Smart Bus Login</title>
+  <style>
+    /* Reset & Fonts */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* Body & Background Animation */
+    body {
+        background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+        background-size: 400% 400%;
+        animation: gradientBG 15s ease infinite;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+
+    @keyframes gradientBG {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    /* Container */
+    .container {
+        display: flex;
+        max-width: 1000px;
+        width: 100%;
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Info Section */
+    .info-section {
+        flex: 1;
+        background:
+            linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)),
+            url('https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?ixlib=rb-4.0.3') center/cover no-repeat;
+        color: white;
+        padding: 50px 30px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .info-section h1 {
+        font-size: 2.2rem;
+        margin-bottom: 20px;
+    }
+
+    .tagline {
+        font-size: 1.2rem;
+        margin-bottom: 30px;
+        opacity: 0.9;
+    }
+
+    .benefits {
+        margin: 30px 0;
+    }
+
+    .benefit-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .benefit-icon {
+        font-size: 1.5rem;
+        margin-right: 15px;
+        color: #fdbb2d;
+    }
+
+    .system-info {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 20px;
+        border-radius: 15px;
+        margin-top: 30px;
+    }
+
+    .system-stats {
+        display: flex;
+        justify-content: space-around;
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    .stat-item h3 {
+        font-size: 1.8rem;
+        margin-bottom: 5px;
+        color: #fdbb2d;
+    }
+
+    .stat-item p {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+
+    /* Form Section */
+    .form-section {
+        flex: 1;
+        padding: 50px 40px;
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 30px;
+        color: #333;
+        font-size: 1.8rem;
+        position: relative;
+        padding-bottom: 15px;
+    }
+
+    h2::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 70px;
+        height: 4px;
+        background: linear-gradient(to right, #1a2a6c, #b21f1f);
+        border-radius: 2px;
+    }
+
+    .input-group {
+        margin-bottom: 20px;
+    }
+
+    input {
+        width: 100%;
+        padding: 15px 20px;
+        border: 2px solid #e1e1e1;
+        border-radius: 10px;
+        outline: none;
+        font-size: 16px;
+        transition: all 0.3s ease;
+    }
+
+    input:focus {
+        border-color: #1a2a6c;
+        box-shadow: 0 0 0 3px rgba(26, 42, 108, 0.2);
+    }
+
+    input.error {
+        border-color: #ff4d4d;
+    }
+
+    button {
+        width: 100%;
+        padding: 15px;
+        border: none;
+        border-radius: 10px;
+        background: linear-gradient(to right, #28a745, #1e7e34);
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        margin-top: 10px;
+    }
+
+    button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(40, 167, 69, 0.6);
+    }
+
+    button:active {
+        transform: translateY(0);
+    }
+
+    .google-btn {
+        background: white;
+        color: #333;
+        border: 1px solid #ddd;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .link-btn {
+        margin-top: 25px;
+        text-align: center;
+    }
+
+    a {
+        color: #1a2a6c;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    a:hover {
+        color: #b21f1f;
+        text-decoration: underline;
+    }
+
+    .forgot-password {
+        text-align: right;
+        margin-top: 10px;
+    }
+
+    .forgot-password a {
+        color: #666;
+        font-size: 14px;
+    }
+
+    .forgot-password a:hover {
+        color: #1a2a6c;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Info Section -->
+  <div class="info-section">
+    <h1>KSR Smart Bus System</h1>
+    <p class="tagline">Efficient campus transportation solution</p>
+
+    <div class="benefits">
+      <div class="benefit-item">
+        <div class="benefit-icon">🚗</div>
+        <div>Quick bus pickup requests in 30 seconds</div>
+      </div>
+      <div class="benefit-item">
+        <div class="benefit-icon">⏱️</div>
+        <div>Real-time bus arrival notifications</div>
+      </div>
+      <div class="benefit-item">
+        <div class="benefit-icon">📱</div>
+        <div>Works perfectly on mobile devices</div>
+      </div>
+      <div class="benefit-item">
+        <div class="benefit-icon">🔒</div>
+        <div>Secure login with personal account</div>
+      </div>
+    </div>
+
+    <div class="system-info">
+      <h3>System Overview</h3>
+      <div class="system-stats">
+        <div class="stat-item">
+          <h3>50+</h3>
+          <p>Daily Users</p>
+        </div>
+        <div class="stat-item">
+          <h3>98%</h3>
+          <p>Satisfaction Rate</p>
+        </div>
+        <div class="stat-item">
+          <h3>24/7</h3>
+          <p>Service Available</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Section -->
+  <div class="form-section">
+    <div class="box">
+      <h2>Welcome Back</h2>
+
+      <div class="input-group">
+        <input type="email" id="email" placeholder="College Email Address" required>
+      </div>
+      <div class="input-group">
+        <input type="password" id="password" placeholder="Your Password" required>
+      </div>
+
+      <div class="forgot-password">
+        <a href="#">Forgot Password?</a>
+      </div>
+
+      <button id="loginBtn">Sign In to Your Account</button>
+
+      <button class="google-btn" onclick="alert('Google login coming soon...')">
+        <span>Continue with Google</span>
+      </button>
+
+      <div class="link-btn">
+        <a href="signup.html">Don't have an account? Create Now</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- jQuery & Script -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+  $("#loginBtn").click(function () {
+      let email = $("#email").val().trim();
+      let password = $("#password").val().trim();
+
+      // Reset previous red borders
+      $("input").removeClass("error");
+
+      // Validation
+      if (email === "") {
+          alert("Please enter your email address");
+          $("#email").addClass("error");
+          return;
+      }
+      if (!validateEmail(email)) {
+          alert("Please enter a valid email address");
+          $("#email").addClass("error");
+          return;
+      }
+      if (password === "") {
+          alert("Please enter your password");
+          $("#password").addClass("error");
+          return;
+      }
+
+      let data = { email: email, password: password };
+
+      $.ajax({
+          url: "http://localhost:8080/api/user/login",
+          type: "POST",
+          contentType: "application/json",
+          data: JSON.stringify(data),
+          success: function (response) {
+              alert(response);
+              if (response === "Login successful!") {
+                  window.location.href = "pickup.html";
+              }
+          }
+      });
+  });
+
+  function validateEmail(email) {
+      let regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return regex.test(email);
+  }
+</script>
+</body>
+</html>

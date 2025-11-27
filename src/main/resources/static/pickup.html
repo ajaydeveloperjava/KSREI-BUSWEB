@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>KSR Smart Bus - Pickup Request</title>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+  <style>
+    /* ORIGINAL CSS */
+    * {
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+        font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+        background: linear-gradient(135deg,#1a2a6c,#b21f1f,#fdbb2d);
+        background-size:400% 400%;
+        animation:gradientBG 15s ease infinite;
+        min-height:100vh;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        padding:20px;
+    }
+
+    @keyframes gradientBG {
+        0% {background-position:0% 50%;}
+        50% {background-position:100% 50%;}
+        100% {background-position:0% 50%;}
+    }
+
+    .container {
+        display:flex;
+        max-width:1000px;
+        width:100%;
+        background:white;
+        border-radius:20px;
+        overflow:hidden;
+        box-shadow:0 15px 50px rgba(0,0,0,0.3);
+    }
+
+    .form-section {
+        flex:1;
+        padding:50px 40px;
+    }
+
+    h2 {
+        text-align:center;
+        margin-bottom:30px;
+        color:#333;
+        font-size:1.8rem;
+        position:relative;
+        padding-bottom:15px;
+    }
+
+    h2::after {
+        content:'';
+        position:absolute;
+        bottom:0;
+        left:50%;
+        transform:translateX(-50%);
+        width:70px;
+        height:4px;
+        background:linear-gradient(to right,#1a2a6c,#b21f1f);
+        border-radius:2px;
+    }
+
+    .input-group {
+        margin-bottom:20px;
+    }
+
+    label {
+        display:block;
+        margin-bottom:8px;
+        font-weight:500;
+        color:#555;
+    }
+
+    input, select {
+        width:100%;
+        padding:15px 20px;
+        border:2px solid #e1e1e1;
+        border-radius:10px;
+        outline:none;
+        font-size:16px;
+        transition:all 0.3s ease;
+    }
+
+    input:focus, select:focus {
+        border-color:#1a2a6c;
+        box-shadow:0 0 0 3px rgba(26,42,108,0.2);
+    }
+
+    input.error, select.error {
+        border-color:#ff4d4d;
+    }
+
+    button {
+        width:100%;
+        padding:15px;
+        border:none;
+        border-radius:10px;
+        background:linear-gradient(to right,#1a2a6c,#b21f1f);
+        color:white;
+        font-size:16px;
+        font-weight:600;
+        cursor:pointer;
+        transition:all 0.3s ease;
+        box-shadow:0 5px 15px rgba(26,42,108,0.4);
+        margin-top:10px;
+    }
+
+    button:hover {
+        transform:translateY(-3px);
+        box-shadow:0 8px 20px rgba(26,42,108,0.6);
+    }
+
+    #notification {
+        margin-top:25px;
+        padding:20px;
+        border-radius:10px;
+        text-align:center;
+        font-weight:500;
+        display:none;
+        animation:fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+        from {opacity:0; transform:translateY(10px);}
+        to {opacity:1; transform:translateY(0);}
+    }
+
+    .notification-success {
+        background:#d4edda;
+        border:1px solid #28a745;
+        color:#155724;
+    }
+
+    .notification-error {
+        background:#f8d7da;
+        border:1px solid #dc3545;
+        color:#721c24;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <div class="form-section">
+
+    <h2>Request Bus Pickup</h2>
+
+    <div class="input-group">
+      <label for="name">Full Name</label>
+      <input type="text" id="name" placeholder="Enter your full name">
+    </div>
+
+    <div class="input-group">
+      <label for="category">Category</label>
+      <select id="category">
+        <option value="">Select your category</option>
+        <option>Student</option>
+        <option>Parent</option>
+        <option>Staff</option>
+        <option>Visitor</option>
+      </select>
+    </div>
+
+    <div class="input-group">
+      <label for="peopleCount">Number of People</label>
+      <input type="number" id="peopleCount" placeholder="Enter number of people">
+    </div>
+
+    <div class="input-group">
+      <label for="location">Pickup Location</label>
+      <select id="location">
+        <option value="">Select pickup location</option>
+        <option>Main Gate</option>
+        <option>Hostel</option>
+        <option>Block A</option>
+        <option>Block B</option>
+        <option>Library</option>
+        <option>Workshop</option>
+        <option>CSE Department</option>
+      </select>
+    </div>
+
+    <div class="input-group">
+      <label for="purpose">Purpose of Travel</label>
+      <select id="purpose">
+        <option value="">Select travel purpose</option>
+        <option>Going Home</option>
+        <option>Going Hostel</option>
+        <option>Medical Emergency</option>
+        <option>Campus Movement</option>
+        <option>Visitor Pickup</option>
+      </select>
+    </div>
+
+    <div class="input-group">
+      <label for="driverPhoneNumber">Select Driver (Mandatory)</label>
+      <select id="driverPhoneNumber">
+        <option value="">Select Driver</option>
+        <option value="7904568580">Driver 1 (7904568580)</option>
+        <option value="9095346750">Driver 2 (9095346750)</option>
+      </select>
+    </div>
+
+    <button id="sendBtn">Submit Pickup Request</button>
+
+    <div id="notification"></div>
+  </div>
+</div>
+
+<script>
+  $("#sendBtn").click(function () {
+      $("input, select").removeClass("error");
+
+      let req = {
+          name: $("#name").val().trim(),
+          category: $("#category").val(),
+          peopleCount: $("#peopleCount").val(),
+          location: $("#location").val(),
+          purpose: $("#purpose").val(),
+          driverPhoneNumber: $("#driverPhoneNumber").val()
+      };
+
+      let isValid = true;
+      if(!req.name) { $("#name").addClass("error"); isValid=false; }
+      if(!req.category) { $("#category").addClass("error"); isValid=false; }
+      if(!req.peopleCount || req.peopleCount <= 0) { $("#peopleCount").addClass("error"); isValid=false; }
+      if(!req.location) { $("#location").addClass("error"); isValid=false; }
+      if(!req.purpose) { $("#purpose").addClass("error"); isValid=false; }
+      if(!req.driverPhoneNumber) { $("#driverPhoneNumber").addClass("error"); isValid=false; }
+
+      if(!isValid){
+          $("#notification").removeClass("notification-success").addClass("notification-error")
+              .text("Please fill all fields correctly!").show();
+          return;
+      }
+
+      // Send request to backend
+      $.ajax({
+          url: "http://localhost:8080/pickup/create",
+          type: "POST",
+          contentType: "application/json",
+          data: JSON.stringify(req),
+          success: function (response) {
+              $("#notification").removeClass("notification-error").addClass("notification-success")
+                  .text("✅ SMS sent to driver!").show();
+
+              // Clear form
+              $("#name,#category,#peopleCount,#location,#purpose,#driverPhoneNumber").val("");
+          },
+          error: function () {
+              $("#notification").removeClass("notification-success").addClass("notification-error")
+                  .text("❌ Error submitting request. Please try again.").show();
+          }
+      });
+  });
+</script>
+
+</body>
+</html>

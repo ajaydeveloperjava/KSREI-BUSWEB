@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>KSR Smart Bus - Admin Panel</title>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sockjs-client/dist/sockjs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+  <style>
+    /* General body and container */
+    *{margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;}
+    body{background:linear-gradient(135deg,#1a2a6c,#b21f1f,#fdbb2d); background-size:400% 400%; animation:gradientBG 15s ease infinite; min-height:100vh; padding:20px;}
+    @keyframes gradientBG{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+    .container{max-width:1200px; margin:auto; background:white; border-radius:20px; padding:30px; box-shadow:0 15px 50px rgba(0,0,0,0.3);}
+    h1{color:#1a2a6c; margin-bottom:20px;}
+    .stats{display:flex; justify-content:space-between; margin-bottom:30px;}
+    .stat-box{flex:1; margin:0 10px; padding:20px; background:linear-gradient(135deg,#1a2a6c,#b21f1f); color:white; border-radius:15px; text-align:center;}
+    .stat-box h2{margin-bottom:10px;}
+    table{width:100%; border-collapse:collapse; margin-top:20px;}
+    table th, table td{padding:12px; border:1px solid #ddd; text-align:center;}
+    table th{background:#1a2a6c; color:white; border-radius:10px;}
+    table tr:nth-child(even){background:#f9f9f9;}
+    button.action-btn{padding:8px 12px; border:none; border-radius:8px; cursor:pointer; color:white; margin:2px;}
+    button.accept{background:#28a745;}
+    button.cancel{background:#dc3545;}
+    button.picked{background:#007bff;}
+    button.dropped{background:#6f42c1;}
+    button.delete{background:#ff5733;}
+    #admin-notification{margin-top:20px; padding:15px; border-radius:10px; display:none; font-weight:500; text-align:center;}
+    .notification-success{background:#d4edda; border:1px solid #28a745; color:#155724;}
+    .notification-error{background:#f8d7da; border:1px solid #dc3545; color:#721c24;}
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>KSR Smart Bus - Admin Panel</h1>
+
+  <div class="stats">
+    <div class="stat-box">
+      <h2 id="totalRequests">0</h2>
+      Total Requests
+    </div>
+    <div class="stat-box">
+      <h2 id="activeBuses">5</h2>
+      Buses Operating
+    </div>
+    <div class="stat-box">
+      <h2 id="onTime">92%</h2>
+      On-Time Performance
+    </div>
+  </div>
+
+  <table>
+    <thead>
+    <tr>
+      <th>Request ID</th>
+      <th>Name</th>
+      <th>Category</th>
+      <th>People</th>
+      <th>Location</th>
+      <th>Purpose</th>
+      <th>Request Time</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody id="requestsBody">
+    <!-- Requests will load here -->
+    </tbody>
+  </table>
+
+  <div id="admin-notification"></div>
+</div>
+
+<script>
+  let socket = new SockJS("http://localhost:8080/ws");
+  let stomp = Stomp.over(socket);
+  stomp.debug = () => {};
+  stomp.connect({}, function() {
+      console.log("Connected to WebSocket for admin");
+      stomp.subscribe("/topic/requests", function(data) {
+          let req = JSON.parse(data.body);
+          updateRequestRow(req);
+      });
+  });
+
+  function fetchRequests() {
+      $.get("http://localhost:8080/pickup/all", function(data){
+          $("#requestsBody").empty();
+          data.forEach(req => addRequestRow(req));
+          $("#totalRequests").text(data.length);
+      });
+  }
+
+  function addRequestRow(req) {
+      let row = `<tr id="req-${req.id}">
+          <td>${req.id}</td>
+          <td>${req.name}</td>
+          <td>${req.category}</td>
+          <td>${req.peopleCount}</td>
+          <td>${req.location}</td>
+          <td>${req.purpose}</td>
+          <td>${new Date(req.requestTime).toLocaleString()}</td>
+          <td class="status">${statusText(req.status)}</td>
+          <td>
+              <button class="action-btn accept" onclick="updateStatus(${req.id},'ACCEPTED')">Accept</button>
+              <button class="action-btn cancel" onclick="updateStatus(${req.id},'CANCELLED')">Cancel</button>
+              <button class="action-btn picked" onclick="updateStatus(${req.id},'PICKED')">Picked</button>
+              <button class="action-btn dropped" onclick="updateStatus(${req.id},'DROPPED')">Dropped</button>
+              <button class="action-btn delete" onclick="deleteRequest(${req.id})">Delete</button>
+          </td>
+      </tr>`;
+      $("#requestsBody").append(row);
+  }
+
+  function updateRequestRow(req) {
+      let row = $(`#req-${req.id}`);
+      if(row.length) {
+          row.find(".status").text(statusText(req.status));
+      } else {
+          addRequestRow(req);
+      }
+      showNotification(`Request #${req.id} updated to ${req.status}`);
+      fetchRequests();
+  }
+
+  function statusText(status) {
+      switch(status){
+          case "PENDING": return "⏳ Pending Approval";
+          case "ACCEPTED": return "✅ Request Accepted";
+          case "CANCELLED": return "❌ Request Cancelled";
+          case "PICKED": return "🚌 Bus Picked Up";
+          case "DROPPED": return "🏁 Trip Completed";
+          default: return status;
+      }
+  }
+
+  function updateStatus(id,status){
+      $.ajax({
+          url:`http://localhost:8080/pickup/status/${id}?status=${status}`,
+          type:"PUT",
+          success:function(res){
+              showNotification(`Request #${id} marked as ${status}`, true);
+          },
+          error:function(){
+              showNotification(`Failed to update request #${id}`, false);
+          }
+      });
+  }
+
+  function deleteRequest(id){
+      if(!confirm("Are you sure you want to delete request #" + id + "?")) return;
+      $.ajax({
+          url:`http://localhost:8080/pickup/delete/${id}`,
+          type:"DELETE",
+          success:function(res){
+              $(`#req-${id}`).remove();
+              showNotification(`Request #${id} deleted successfully`, true);
+              fetchRequests();
+          },
+          error:function(){
+              showNotification(`Failed to delete request #${id}`, false);
+          }
+      });
+  }
+
+  function showNotification(msg, success=true){
+      $("#admin-notification").removeClass("notification-success notification-error")
+                              .addClass(success?"notification-success":"notification-error")
+                              .text(msg).fadeIn().delay(3000).fadeOut();
+  }
+
+  $(document).ready(function(){
+      fetchRequests();
+  });
+</script>
+</body>
+</html>
