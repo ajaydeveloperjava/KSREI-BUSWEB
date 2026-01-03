@@ -14,12 +14,11 @@ public class PickupRequest {
     private int peopleCount;
     private String location;
     private String purpose;
-    private String status;  // PENDING / ACCEPTED / PICKED / DROPPED
+    private String driverPhoneNumber;
+    private String status;
     private String requestTime;
 
-    private String driverPhoneNumber;   // ✅ NEW FIELD (very important)
-
-    // --- Getters & Setters ---
+    public PickupRequest() {}
 
     public int getId() {
         return id;
@@ -63,6 +62,13 @@ public class PickupRequest {
         this.purpose = purpose;
     }
 
+    public String getDriverPhoneNumber() {
+        return driverPhoneNumber;
+    }
+    public void setDriverPhoneNumber(String driverPhoneNumber) {
+        this.driverPhoneNumber = driverPhoneNumber;
+    }
+
     public String getStatus() {
         return status;
     }
@@ -75,12 +81,5 @@ public class PickupRequest {
     }
     public void setRequestTime(String requestTime) {
         this.requestTime = requestTime;
-    }
-
-    public String getDriverPhoneNumber() {
-        return driverPhoneNumber;
-    }
-    public void setDriverPhoneNumber(String driverPhoneNumber) {
-        this.driverPhoneNumber = driverPhoneNumber;
     }
 }

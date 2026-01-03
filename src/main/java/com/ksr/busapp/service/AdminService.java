@@ -13,24 +13,27 @@ public class AdminService {
         this.repo = repo;
     }
 
-    // Signup method
-    public Admin signup(String name, String phoneNumber, String email, String password) throws Exception {
-        if (repo.findByPhoneNumber(phoneNumber) != null || repo.findByEmail(email) != null) {
-            throw new Exception("Already registered!");
+    // SIGNUP
+    public Admin signup(Admin admin) {
+        if (repo.findByPhoneNumber(admin.getPhoneNumber()) != null) {
+            throw new RuntimeException("Phone number already registered!");
         }
-        Admin admin = new Admin(name, phoneNumber, email, password);
+        if (repo.findByEmail(admin.getEmail()) != null) {
+            throw new RuntimeException("Email already registered!");
+        }
         return repo.save(admin);
     }
 
-    // Login method
-    public Admin login(String phoneNumber, String password) throws Exception {
+    // LOGIN
+    public Admin login(String phoneNumber, String password) {
         Admin admin = repo.findByPhoneNumber(phoneNumber);
+
         if (admin == null) {
-            throw new Exception("User not registered!");
+            throw new RuntimeException("Admin not found!");
         }
         if (!admin.getPassword().equals(password)) {
-            throw new Exception("Incorrect password!");
+            throw new RuntimeException("Invalid password!");
         }
-        return admin; // Login success
+        return admin;
     }
 }

@@ -14,54 +14,28 @@ public class PickupRequestService {
     @Autowired
     private PickupRequestRepository repo;
 
-    @Autowired
-    private SmsService smsService;
-
-    @Autowired
-    private VoiceCallService voiceCallService; // ✅ Added VoiceCallService
-
-    public PickupRequest createRequest(PickupRequest request) {
+    public PickupRequest create(PickupRequest request) {
         request.setStatus("PENDING");
         request.setRequestTime(LocalDateTime.now().toString());
-
-        PickupRequest saved = repo.save(request);
-
-        String driverNumber = request.getDriverPhoneNumber();
-
-        if (driverNumber != null && !driverNumber.trim().isEmpty()) {
-
-            String msg =
-                    "🚐 *NEW PICKUP REQUEST*\n" +
-                            "Name: " + request.getName() + "\n" +
-                            "Location: " + request.getLocation() + "\n" +
-                            "People: " + request.getPeopleCount() + "\n" +
-                            "Purpose: " + request.getPurpose() + "\n\n" +
-                            "Please pickup immediately.";
-
-            // Send SMS
-            boolean smsSent = smsService.sendSms(driverNumber, msg);
-
-            // Make Voice Call
-            boolean callMade = voiceCallService.makeCall(driverNumber);
-
-            System.out.println("✅ SMS sent: " + smsSent + " | 📞 Call made: " + callMade);
-        }
-
-        return saved;
+        return repo.save(request);
     }
 
-    public List<PickupRequest> getAllRequests() {
+    public List<PickupRequest> getAll() {
         return repo.findAll();
     }
 
-    public PickupRequest updateStatus(int id, String status) {
-        PickupRequest request = repo.findById(id)
+    public PickupRequest getById(int id) {
+        return repo.findById(id)
                 .orElseThrow(() -> new RuntimeException("Request not found"));
+    }
+
+    public PickupRequest updateStatus(int id, String status) {
+        PickupRequest request = getById(id);
         request.setStatus(status);
         return repo.save(request);
     }
 
-    public void deleteRequest(int id) {
+    public void delete(int id) {
         repo.deleteById(id);
     }
 }

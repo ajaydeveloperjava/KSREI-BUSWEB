@@ -19,7 +19,7 @@ public class UserController {
     }
 
     @PostMapping("/login")
-    public String login(@RequestBody User loginData) {
-        return service.login(loginData.getEmail(), loginData.getPassword());
+    public String login(@RequestBody User user) {
+        return service.login(user.getEmail(), user.getPassword());
     }
 }

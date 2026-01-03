@@ -7,36 +7,38 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@CrossOrigin(origins = "http://localhost:5500")
 @RestController
 @RequestMapping("/pickup")
+@CrossOrigin("*")
 public class PickupRequestController {
 
     @Autowired
     private PickupRequestService service;
 
-    // CREATE REQUEST
     @PostMapping("/create")
-    public PickupRequest createRequest(@RequestBody PickupRequest request) {
-        return service.createRequest(request);
+    public PickupRequest create(@RequestBody PickupRequest request) {
+        return service.create(request);
     }
 
-    // GET ALL REQUESTS
     @GetMapping("/all")
-    public List<PickupRequest> getAllRequests() {
-        return service.getAllRequests();
+    public List<PickupRequest> all() {
+        return service.getAll();
     }
 
-    // UPDATE STATUS
+    @GetMapping("/{id}")
+    public PickupRequest getOne(@PathVariable int id) {
+        return service.getById(id);
+    }
+
     @PutMapping("/status/{id}")
-    public PickupRequest updateStatus(@PathVariable int id, @RequestParam String status) {
+    public PickupRequest updateStatus(
+            @PathVariable int id,
+            @RequestParam String status) {
         return service.updateStatus(id, status);
     }
 
-    // DELETE REQUEST
     @DeleteMapping("/delete/{id}")
-    public String deleteRequest(@PathVariable int id) {
-        service.deleteRequest(id);
-        return "Request deleted successfully";
+    public void delete(@PathVariable int id) {
+        service.delete(id);
     }
 }
